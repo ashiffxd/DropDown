@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { upload } from '@vercel/blob/client';
-import { HardDrive, Info, Loader2 } from 'lucide-react';
+import { Info, Loader2 } from 'lucide-react';
 import { AuthGate } from '@/components/AuthGate';
 import { Header } from '@/components/Header';
+import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { ShareCard } from '@/components/ShareCard';
 import { Toast, type ToastMessage } from '@/components/Toast';
 import { UploadProgress, type UploadStatus } from '@/components/UploadProgress';
@@ -306,9 +307,10 @@ export default function HomePage() {
 
   if (authState === 'checking') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#09090b]">
-        <div className="flex items-center gap-2.5 text-sm text-zinc-400">
-          <Loader2 className="h-4 w-4 animate-spin text-blue-400" aria-hidden="true" />
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#06101d]">
+        <OceanBackdrop />
+        <div className="relative z-10 flex items-center gap-2.5 border-2 border-[#4be3ff] bg-[#0a1626]/95 px-5 py-3 font-pixel text-xs uppercase tracking-[0.2em] text-[#4be3ff] shadow-[0_0_24px_rgba(75,227,255,0.28)]">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           <span>Checking session…</span>
         </div>
       </main>
@@ -325,12 +327,8 @@ export default function HomePage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#09090b]">
-      {/* Subtle top ambient light */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_55%_45%_at_50%_0%,rgba(59,130,246,0.09),transparent_70%)]"
-      />
+    <main className="relative flex min-h-screen flex-col items-center justify-between overflow-hidden px-4 py-8 sm:py-10">
+      <OceanBackdrop compact />
 
       <Header
         onLogout={handleLogout}
@@ -338,18 +336,25 @@ export default function HomePage() {
         disableLogout={isUploadingActive}
       />
 
-      <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-10 sm:px-6 sm:py-14">
-        <div className="mb-7 text-center sm:text-left">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
-            {activeShare ? 'Share your file' : 'Upload a temporary file'}
-          </h1>
-          <p className="mt-1.5 text-sm text-zinc-400">
-            {activeShare
-              ? 'Copy the generated public URL below, or delete the file permanently when you are done.'
-              : `Direct multipart uploads up to ${MAX_FILE_SIZE_LABEL} with instant public share links.`}
-          </p>
-        </div>
+      {/* Sky Zone: Same iconic pixel wordmark as the landing page */}
+      <header className="relative z-10 flex min-h-[34vh] w-full max-w-3xl flex-col items-center justify-center pt-6 text-center sm:min-h-[38vh]">
+        <h1 className="font-display pixel-title-chromatic select-none text-5xl font-bold uppercase tracking-[0.12em] sm:text-7xl md:text-8xl">
+          DROPVAULT
+        </h1>
 
+        <p className="font-pixel mt-2.5 text-xs uppercase tracking-[0.3em] text-[#0988a8] sm:mt-3.5 sm:text-sm sm:tracking-[0.36em]">
+          {activeShare ? 'LINK READY TO SHARE' : 'THE TEMPORARY FILE DROP'}
+        </p>
+
+        <p className="mt-2.5 max-w-xl font-mono text-[11px] tracking-[0.06em] text-[#173650]/90 sm:text-xs">
+          {activeShare
+            ? 'copy your public url below · delete anytime to free storage'
+            : `${MAX_FILE_SIZE_LABEL} max · direct blob upload · instant links · delete anytime`}
+        </p>
+      </header>
+
+      {/* Deep Ocean Zone: Upload, Progress, or Share Arcade Boxes */}
+      <div className="relative z-10 flex w-full max-w-lg flex-1 flex-col justify-center pb-2 pt-6 sm:max-w-xl sm:pt-8">
         {activeShare ? (
           <ShareCard
             file={activeShare}
@@ -358,47 +363,33 @@ export default function HomePage() {
             onUploadAnother={handleUploadAnother}
             onAuthExpired={handleAuthExpired}
           />
+        ) : uploadStatus === 'idle' ? (
+          <UploadZone
+            selectedFile={selectedFile}
+            onFileSelect={setSelectedFile}
+            onUpload={handleUpload}
+            disabled={isUploadingActive}
+            validationError={validationError}
+            onValidationError={setValidationError}
+          />
         ) : (
-          <section className="rounded-2xl border border-zinc-800/90 bg-[#111114]/95 p-5 shadow-2xl shadow-black/40 sm:p-7">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-zinc-500">
-                <HardDrive className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
-                <span>Direct Blob Upload</span>
-              </div>
-              <span className="rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-400">
-                Max {MAX_FILE_SIZE_LABEL}
-              </span>
-            </div>
-
-            {uploadStatus === 'idle' ? (
-              <UploadZone
-                selectedFile={selectedFile}
-                onFileSelect={setSelectedFile}
-                onUpload={handleUpload}
-                disabled={isUploadingActive}
-                validationError={validationError}
-                onValidationError={setValidationError}
-              />
-            ) : (
-              <UploadProgress
-                status={uploadStatus}
-                fileName={selectedFile?.name ?? 'File'}
-                fileSize={selectedFile?.size ?? 0}
-                percentage={uploadPercent}
-                loadedBytes={loadedBytes}
-                errorMessage={uploadError}
-                onRetry={uploadStatus === 'failed' ? handleUpload : undefined}
-                onReset={uploadStatus === 'failed' ? resetUploadState : undefined}
-              />
-            )}
-          </section>
+          <UploadProgress
+            status={uploadStatus}
+            fileName={selectedFile?.name ?? 'File'}
+            fileSize={selectedFile?.size ?? 0}
+            percentage={uploadPercent}
+            loadedBytes={loadedBytes}
+            errorMessage={uploadError}
+            onRetry={uploadStatus === 'failed' ? handleUpload : undefined}
+            onReset={uploadStatus === 'failed' ? resetUploadState : undefined}
+          />
         )}
 
         {/* Storage & transfer allowance notice */}
-        <footer className="mt-8">
-          <div className="flex items-start gap-2.5 rounded-xl border border-zinc-800/70 bg-zinc-950/50 px-4 py-3 text-xs leading-relaxed text-zinc-500">
+        <footer className="mt-5">
+          <div className="flex items-start gap-2 border border-slate-800/80 bg-[#040c16]/70 px-3.5 py-2.5 font-mono text-[10px] leading-relaxed text-slate-400 sm:text-[11px]">
             <Info
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-500"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4be3ff]/70"
               aria-hidden="true"
             />
             <p>
@@ -408,9 +399,9 @@ export default function HomePage() {
             </p>
           </div>
         </footer>
-      </main>
+      </div>
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />
-    </div>
+    </main>
   );
 }

@@ -8,44 +8,46 @@ interface HeaderProps {
   disableLogout?: boolean;
 }
 
+/**
+ * Minimal floating corner controls over the sky band, echoing the reference's
+ * corner icon buttons without covering the clouds or pixel wordmark.
+ */
 export function Header({
   onLogout,
   isLoggingOut = false,
   disableLogout = false,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500/20 to-indigo-500/20 ring-1 ring-inset ring-blue-400/30">
-            <UploadCloud className="h-4 w-4 text-blue-400" aria-hidden="true" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm font-semibold tracking-tight text-zinc-100">
-              DropVault
-            </span>
-            <span className="hidden text-xs text-zinc-500 sm:inline">
-              Temporary File Sharing
-            </span>
-          </div>
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 py-4 sm:px-5">
+      {/* Top-left mini emblem + status */}
+      <div className="pointer-events-auto flex items-center gap-2">
+        <div
+          className="flex h-8 w-8 items-center justify-center border border-[#0b2338]/70 bg-[#10263b]/80 text-[#4be3ff] backdrop-blur-sm"
+          title="DropVault"
+        >
+          <UploadCloud className="h-4 w-4" aria-hidden="true" />
         </div>
-
-        <div className="flex items-center gap-3">
-          <div className="hidden items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400 sm:flex">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Authenticated</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            disabled={isLoggingOut || disableLogout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isLoggingOut ? 'Signing out…' : 'Logout'}</span>
-          </button>
+        <div className="hidden items-center gap-1.5 border border-[#0b2338]/60 bg-[#10263b]/80 px-2.5 py-1.5 font-pixel text-[9px] uppercase tracking-[0.14em] text-[#4be3ff] backdrop-blur-sm sm:flex">
+          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+          <span>Unlocked</span>
         </div>
+      </div>
+
+      {/* Top-right compact logout control */}
+      <div className="pointer-events-auto flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onLogout}
+          disabled={isLoggingOut || disableLogout}
+          title="Logout"
+          aria-label={isLoggingOut ? 'Logging out' : 'Logout'}
+          className="inline-flex h-8 items-center gap-1.5 border border-[#0b2338]/70 bg-[#10263b]/85 px-2.5 font-pixel text-[10px] uppercase tracking-[0.14em] text-sky-50 backdrop-blur-sm transition-colors hover:border-[#ff4f8b] hover:bg-[#2a1222]/90 hover:text-pink-200 focus:outline-none focus:ring-2 focus:ring-[#4be3ff]/60 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden sm:inline">
+            {isLoggingOut ? 'EXITING…' : 'LOGOUT'}
+          </span>
+        </button>
       </div>
     </header>
   );

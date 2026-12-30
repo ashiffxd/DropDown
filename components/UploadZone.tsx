@@ -15,7 +15,6 @@ import {
   FileText,
   FileVideo,
   File as FileIcon,
-  HardDrive,
   Upload,
   X,
 } from 'lucide-react';
@@ -46,17 +45,17 @@ function CategoryIcon({ category }: { category: FileCategory }) {
   const iconClass = 'h-5 w-5';
   switch (category) {
     case 'archive':
-      return <FileArchive className={`${iconClass} text-amber-400`} aria-hidden="true" />;
+      return <FileArchive className={`${iconClass} text-amber-300`} aria-hidden="true" />;
     case 'document':
-      return <FileText className={`${iconClass} text-rose-400`} aria-hidden="true" />;
+      return <FileText className={`${iconClass} text-[#ff4f8b]`} aria-hidden="true" />;
     case 'video':
-      return <FileVideo className={`${iconClass} text-purple-400`} aria-hidden="true" />;
+      return <FileVideo className={`${iconClass} text-violet-300`} aria-hidden="true" />;
     case 'image':
-      return <FileImage className={`${iconClass} text-emerald-400`} aria-hidden="true" />;
+      return <FileImage className={`${iconClass} text-emerald-300`} aria-hidden="true" />;
     case 'audio':
-      return <FileAudio className={`${iconClass} text-sky-400`} aria-hidden="true" />;
+      return <FileAudio className={`${iconClass} text-[#4be3ff]`} aria-hidden="true" />;
     default:
-      return <FileIcon className={`${iconClass} text-zinc-400`} aria-hidden="true" />;
+      return <FileIcon className={`${iconClass} text-slate-400`} aria-hidden="true" />;
   }
 }
 
@@ -88,7 +87,6 @@ export function UploadZone({
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    // Reset input value so selecting the same file again still triggers onChange
     event.target.value = '';
     if (file) {
       processIncomingFile(file);
@@ -161,7 +159,7 @@ export function UploadZone({
     : '';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <input
         ref={inputRef}
         type="file"
@@ -172,155 +170,166 @@ export function UploadZone({
         aria-label="Choose a file to upload"
       />
 
-      {!selectedFile ? (
-        <div
-          role="button"
-          tabIndex={disabled ? -1 : 0}
-          aria-disabled={disabled}
-          onClick={openPicker}
-          onKeyDown={handleZoneKeyDown}
-          onDragEnter={handleDragEnter}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          className={[
-            'group relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-14 text-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40 sm:px-10 sm:py-16',
-            isDragging
-              ? 'border-blue-400 bg-blue-500/[0.08] ring-4 ring-blue-500/10'
-              : 'border-zinc-700/80 bg-zinc-950/40 hover:border-zinc-500/80 hover:bg-zinc-900/50',
-            disabled ? 'cursor-not-allowed opacity-60' : '',
-          ].join(' ')}
-        >
+      {/* Primary stacked arcade box (echoing PUFFER PARTY box) */}
+      <div className="relative">
+        <span className="font-pixel absolute -top-2.5 left-4 z-20 border border-[#06101d] bg-[#4be3ff] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#04101d]">
+          MAX {MAX_FILE_SIZE_LABEL} · MULTIPART
+        </span>
+
+        {!selectedFile ? (
           <div
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            aria-disabled={disabled}
+            onClick={openPicker}
+            onKeyDown={handleZoneKeyDown}
+            onDragEnter={handleDragEnter}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
             className={[
-              'mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border transition-all duration-200',
+              'arcade-box group flex cursor-pointer items-center gap-4 px-5 pb-6 pt-7 transition-all focus:outline-none focus:ring-2 focus:ring-[#4be3ff]/60 sm:px-6 sm:pb-7 sm:pt-8',
               isDragging
-                ? 'scale-105 border-blue-400/50 bg-blue-500/20 text-blue-300'
-                : 'border-zinc-800 bg-zinc-900 text-zinc-300 group-hover:border-zinc-700 group-hover:text-zinc-100',
+                ? 'bg-[#102d4a]/95 shadow-[0_0_32px_rgba(75,227,255,0.45)]'
+                : 'hover:bg-[#0d2036]/95',
+              disabled ? 'cursor-not-allowed opacity-60' : '',
             ].join(' ')}
           >
-            <Upload className="h-6 w-6" aria-hidden="true" />
-          </div>
-
-          <p className="text-base font-medium text-zinc-100">
-            {isDragging ? 'Drop your file here' : 'Drag and drop your file here'}
-          </p>
-          <p className="mt-1.5 text-sm text-zinc-400">
-            or{' '}
-            <span className="font-medium text-blue-400 underline decoration-blue-400/40 underline-offset-4 group-hover:text-blue-300">
-              browse from your computer
-            </span>
-          </p>
-
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3.5 py-1.5 text-xs text-zinc-400">
-            <HardDrive className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
-            <span>Maximum file size:</span>
-            <span className="font-mono font-medium text-zinc-200">
-              {MAX_FILE_SIZE_LABEL}
-            </span>
-            <span className="text-zinc-700">•</span>
-            <span>One file at a time</span>
-          </div>
-        </div>
-      ) : (
-        <div
-          onDragEnter={handleDragEnter}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          className={[
-            'rounded-2xl border p-5 transition-colors sm:p-6',
-            isDragging
-              ? 'border-blue-400 bg-blue-500/[0.06]'
-              : 'border-zinc-800 bg-zinc-950/60',
-          ].join(' ')}
-        >
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900">
-              <CategoryIcon category={selectedCategory} />
+            <div
+              className={[
+                'flex h-12 w-12 shrink-0 items-center justify-center border-2 transition-all',
+                isDragging
+                  ? 'scale-105 border-[#4be3ff] bg-[#4be3ff]/20 text-[#4be3ff]'
+                  : 'border-[#4be3ff]/50 bg-[#050e1a] text-[#4be3ff] group-hover:border-[#4be3ff]',
+              ].join(' ')}
+            >
+              <Upload className="h-5 w-5" aria-hidden="true" />
             </div>
 
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-zinc-100" title={selectedFile.name}>
-                {selectedFile.name}
+            <div className="min-w-0 flex-1 text-left">
+              <p className="font-pixel text-sm uppercase tracking-[0.14em] text-sky-50 sm:text-base">
+                {isDragging ? 'DROP FILE HERE' : 'DROP A FILE HERE'}
               </p>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-zinc-400">
-                <span className="font-mono text-zinc-300">
-                  {formatBytes(selectedFile.size)}
-                </span>
-                <span className="text-zinc-700">•</span>
-                <span className="truncate">
-                  {formatFriendlyContentType(selectedMime, selectedFile.name)}
-                </span>
-              </div>
+              <p className="mt-1 font-mono text-xs text-slate-400">
+                or click to browse ·{' '}
+                <span className="text-[#4be3ff]">one file at a time</span>
+              </p>
             </div>
 
-            {!disabled && (
+            <span className="hidden shrink-0 font-mono text-[11px] text-[#4be3ff]/75 sm:inline">
+              ■ ready
+            </span>
+          </div>
+        ) : (
+          <div
+            onDragEnter={handleDragEnter}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={[
+              'arcade-box px-5 pb-5 pt-7 transition-colors sm:px-6 sm:pb-6 sm:pt-8',
+              isDragging ? 'bg-[#102d4a]/95' : '',
+            ].join(' ')}
+          >
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-[#4be3ff]/45 bg-[#040c16]">
+                <CategoryIcon category={selectedCategory} />
+              </div>
+
+              <div className="min-w-0 flex-1 text-left">
+                <p
+                  className="truncate font-mono text-sm font-medium text-sky-50"
+                  title={selectedFile.name}
+                >
+                  {selectedFile.name}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-slate-400">
+                  <span className="font-semibold text-[#4be3ff]">
+                    {formatBytes(selectedFile.size)}
+                  </span>
+                  <span className="text-slate-600">•</span>
+                  <span className="truncate">
+                    {formatFriendlyContentType(selectedMime, selectedFile.name)}
+                  </span>
+                </div>
+              </div>
+
+              {!disabled && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onFileSelect(null);
+                    onValidationError(null);
+                  }}
+                  aria-label="Remove selected file"
+                  className="border border-transparent p-1.5 text-slate-400 transition-colors hover:border-[#ff4f8b]/60 hover:bg-[#ff4f8b]/10 hover:text-[#ff4f8b] focus:outline-none focus:ring-2 focus:ring-[#4be3ff]/40"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="mt-3 flex justify-end">
               <button
                 type="button"
-                onClick={() => {
-                  onFileSelect(null);
-                  onValidationError(null);
-                }}
-                aria-label="Remove selected file"
-                className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                onClick={openPicker}
+                disabled={disabled}
+                className="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400 underline decoration-slate-600 underline-offset-4 transition-colors hover:text-[#4be3ff] hover:decoration-[#4be3ff]"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                Change file
               </button>
-            )}
+            </div>
           </div>
+        )}
+      </div>
 
-          <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-zinc-800/80 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <button
-              type="button"
-              onClick={openPicker}
-              disabled={disabled}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Change File
-            </button>
-
-            <button
-              type="button"
-              onClick={onUpload}
-              disabled={disabled}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/40 transition-all hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:ring-offset-2 focus:ring-offset-[#111114] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              <span>Upload & Generate Link</span>
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Primary full-width arcade action button (echoing ▼ BEGIN DESCENT ▼) */}
+      <button
+        type="button"
+        onClick={selectedFile ? onUpload : openPicker}
+        disabled={disabled}
+        className="arcade-button-primary font-pixel flex w-full items-center justify-center gap-3 px-6 py-4 text-sm font-bold uppercase tracking-[0.22em] focus:outline-none focus:ring-2 focus:ring-[#4be3ff]/60 focus:ring-offset-2 focus:ring-offset-[#040a12] disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
+      >
+        <span className="text-sky-100" aria-hidden="true">▼</span>
+        <span>{selectedFile ? 'UPLOAD & SHARE' : 'SELECT A FILE'}</span>
+        <span className="text-sky-100" aria-hidden="true">▼</span>
+      </button>
 
       {validationError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+          className="flex items-start gap-2.5 border border-[#ff4f8b]/60 bg-[#ff4f8b]/10 px-4 py-2.5 font-mono text-xs text-pink-200"
         >
           <AlertCircle
-            className="mt-0.5 h-4 w-4 shrink-0 text-red-400"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#ff4f8b]"
             aria-hidden="true"
           />
           <span>{validationError}</span>
         </div>
       )}
 
-      {/* Supported formats strip */}
-      <div className="rounded-xl border border-zinc-800/70 bg-zinc-950/35 px-4 py-3.5">
-        <p className="mb-2.5 text-xs font-medium uppercase tracking-wider text-zinc-500">
-          Supported Formats
-        </p>
-        <div className="flex flex-wrap gap-2">
+      {/* Bottom status & compact format chips echoing DIVE #168 / ARCHIVE / UNLIMITED */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
+        <span>
+          VERCEL BLOB · <span className="text-[#4be3ff]/90">MAX {MAX_FILE_SIZE_LABEL}</span>
+        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
           {SUPPORTED_FORMAT_GROUPS.map((group) => (
-            <div
+            <span
               key={group.label}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800/90 bg-zinc-900/70 px-2.5 py-1 text-xs"
+              title={`${group.label}: ${group.formats}`}
+              className="border border-slate-700/75 bg-[#081526]/85 px-2 py-1 text-slate-300"
             >
-              <span className="font-medium text-zinc-300">{group.label}</span>
-              <span className="text-zinc-600">·</span>
-              <span className="text-zinc-400">{group.formats}</span>
-            </div>
+              {group.label === 'Archives'
+                ? 'ZIP/RAR/7Z'
+                : group.label === 'Documents'
+                  ? 'PDF'
+                  : group.label === 'Video'
+                    ? 'MP4'
+                    : group.label === 'Images'
+                      ? 'IMG'
+                      : 'AUDIO'}
+            </span>
           ))}
         </div>
       </div>

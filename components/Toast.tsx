@@ -33,10 +33,10 @@ export function Toast({ toast, onDismiss }: ToastProps) {
     >
       <div
         className={[
-          'flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-2xl shadow-black/50 backdrop-blur-md',
+          'flex items-start gap-2.5 border-2 px-4 py-3 font-mono text-xs shadow-2xl backdrop-blur-md',
           isSuccess
-            ? 'border-emerald-500/30 bg-[#0d1f18]/95 text-emerald-200'
-            : 'border-red-500/30 bg-[#221012]/95 text-red-200',
+            ? 'border-emerald-400 bg-[#081f1b]/95 text-emerald-100 shadow-[0_0_20px_rgba(52,211,153,0.22)]'
+            : 'border-[#ff4f8b] bg-[#240d18]/95 text-pink-100 shadow-[0_0_20px_rgba(255,79,139,0.25)]',
         ].join(' ')}
       >
         {isSuccess ? (
@@ -46,7 +46,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
           />
         ) : (
           <AlertCircle
-            className="mt-0.5 h-4 w-4 shrink-0 text-red-400"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#ff4f8b]"
             aria-hidden="true"
           />
         )}
@@ -55,7 +55,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
+          className="p-0.5 opacity-75 transition-opacity hover:opacity-100"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

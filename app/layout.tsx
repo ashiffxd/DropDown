@@ -1,21 +1,30 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { JetBrains_Mono, Pixelify_Sans, Silkscreen } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({
+const pixelifySans = Pixelify_Sans({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-pixel-display',
+  display: 'swap',
+});
+
+const silkscreen = Silkscreen({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-pixel-ui',
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-jetbrains-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'DropVault — Temporary File Sharing',
+  title: 'DropVault — Temporary File Vault',
   description:
     'Upload large temporary files up to 500 MB, generate shareable public links, and permanently delete them when finished.',
   robots: {
@@ -25,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#09090b',
+  themeColor: '#07111f',
   colorScheme: 'dark',
 };
 
@@ -35,8 +44,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="font-sans bg-[#09090b] text-zinc-100 antialiased min-h-screen overflow-x-hidden">
+    <html
+      lang="en"
+      className={`${pixelifySans.variable} ${silkscreen.variable} ${jetbrainsMono.variable} dark`}
+    >
+      <body className="font-mono bg-[#06101d] text-sky-50 antialiased min-h-screen overflow-x-hidden">
         {children}
       </body>
     </html>

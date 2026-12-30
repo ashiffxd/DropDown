@@ -3,13 +3,13 @@
 import { useState, type FormEvent } from 'react';
 import {
   AlertCircle,
-  ArrowRight,
   Eye,
   EyeOff,
   Loader2,
   Lock,
-  UploadCloud,
+  ShieldCheck,
 } from 'lucide-react';
+import { OceanBackdrop } from './OceanBackdrop';
 
 interface AuthGateProps {
   onAuthenticated: (passcode: string) => void;
@@ -66,44 +66,54 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-12">
-      {/* Subtle ambient background glow */}
+    <main className="relative flex min-h-screen flex-col items-center justify-between overflow-hidden px-4 py-8 sm:py-10">
+      <OceanBackdrop />
+
+      {/* Top corner decorative mini badge echoing the reference */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_0%,rgba(59,130,246,0.12),transparent_70%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(39,39,42,0.22)_1px,transparent_1px),linear-gradient(to_bottom,rgba(39,39,42,0.22)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_35%,#000_25%,transparent_100%)]"
-      />
+        className="fixed left-4 top-4 z-20 hidden h-8 w-8 items-center justify-center border border-[#0b2338]/70 bg-[#10263b]/80 text-[#4be3ff] backdrop-blur-sm sm:flex"
+      >
+        <ShieldCheck className="h-4 w-4" />
+      </div>
 
-      <div className="relative z-10 w-full max-w-md animate-fade-in-up">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/20 to-indigo-500/15 ring-1 ring-inset ring-blue-400/30 shadow-lg shadow-blue-950/30">
-            <UploadCloud className="h-6 w-6 text-blue-400" aria-hidden="true" />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
-            DropVault
-          </h1>
-          <p className="mt-1.5 text-sm text-zinc-400">
-            Private temporary file-sharing powered by Vercel Blob
-          </p>
-        </div>
+      {/* Sky Zone: Hero Pixel Wordmark */}
+      <header className="relative z-10 flex min-h-[38vh] w-full max-w-3xl flex-col items-center justify-center text-center sm:min-h-[42vh]">
+        <h1 className="font-display pixel-title-chromatic select-none text-5xl font-bold uppercase tracking-[0.12em] sm:text-7xl md:text-8xl">
+          DROPVAULT
+        </h1>
 
-        <div className="rounded-2xl border border-zinc-800/90 bg-[#111114]/95 p-6 shadow-2xl shadow-black/50 backdrop-blur sm:p-8">
-          <div className="mb-5 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-zinc-500">
-            <Lock className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
-            <span>Administrator Access</span>
-          </div>
+        <p className="font-pixel mt-3 text-xs uppercase tracking-[0.3em] text-[#0988a8] sm:mt-4 sm:text-sm sm:tracking-[0.36em]">
+          THE TEMPORARY FILE DROP
+        </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <div>
-              <label
-                htmlFor="admin-passcode"
-                className="mb-1.5 block text-sm font-medium text-zinc-300"
-              >
-                Passcode
-              </label>
+        <p className="mt-3 max-w-xl font-mono text-[11px] tracking-[0.06em] text-[#173650]/90 sm:text-xs">
+          500 MB max · direct blob upload · instant links · delete anytime
+        </p>
+      </header>
+
+      {/* Deep Ocean Zone: Arcade Passcode Gate */}
+      <section className="relative z-10 flex w-full max-w-lg flex-1 flex-col justify-center animate-fade-in-up pb-4 pt-6 sm:pt-8">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <div className="relative">
+            <span className="font-pixel absolute -top-2.5 left-4 z-20 border border-[#06101d] bg-[#4be3ff] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#04101d]">
+              PRIVATE · PROTECTED
+            </span>
+
+            <div className="arcade-box px-5 pb-5 pt-6 sm:px-6">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <label
+                  htmlFor="admin-passcode"
+                  className="font-pixel flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-sky-100"
+                >
+                  <Lock className="h-3.5 w-3.5 text-[#4be3ff]" aria-hidden="true" />
+                  <span>Admin Passcode</span>
+                </label>
+                <span className="font-mono text-[11px] text-[#4be3ff]/75">
+                  ■ server-verified
+                </span>
+              </div>
+
               <div className="relative">
                 <input
                   id="admin-passcode"
@@ -117,17 +127,17 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                     if (error) setError(null);
                   }}
                   disabled={isSubmitting}
-                  placeholder="Enter admin passcode"
+                  placeholder="Enter passcode to unlock…"
                   aria-invalid={error ? 'true' : 'false'}
                   aria-describedby={error ? 'passcode-error' : undefined}
-                  className="block w-full rounded-xl border border-zinc-800 bg-zinc-950/80 py-2.5 pl-3.5 pr-11 text-sm text-zinc-100 placeholder:text-zinc-600 transition-colors focus:border-blue-500/70 focus:outline-none focus:ring-2 focus:ring-blue-500/25 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="block w-full border border-[#4be3ff]/35 bg-[#040c16] py-3 pl-3.5 pr-11 font-mono text-sm tracking-wide text-sky-50 placeholder:text-slate-500 transition-colors focus:border-[#4be3ff] focus:outline-none focus:ring-2 focus:ring-[#4be3ff]/25 disabled:cursor-not-allowed disabled:opacity-60"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPasscode((prev) => !prev)}
                   disabled={isSubmitting}
                   aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
-                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-xl text-zinc-500 transition-colors hover:text-zinc-200 focus:outline-none focus:text-blue-400"
+                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-400 transition-colors hover:text-[#4be3ff] focus:outline-none focus:text-[#4be3ff]"
                 >
                   {showPasscode ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -136,47 +146,65 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                   )}
                 </button>
               </div>
-            </div>
 
-            {error && (
-              <div
-                id="passcode-error"
-                role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300"
-              >
-                <AlertCircle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-red-400"
-                  aria-hidden="true"
-                />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:ring-offset-2 focus:ring-offset-[#111114] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  <span>Verifying…</span>
-                </>
-              ) : (
-                <>
-                  <span>Unlock</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </>
+              {error && (
+                <div
+                  id="passcode-error"
+                  role="alert"
+                  className="mt-3 flex items-start gap-2 border border-[#ff4f8b]/60 bg-[#ff4f8b]/10 px-3 py-2 font-mono text-xs text-pink-200"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ff4f8b]"
+                    aria-hidden="true"
+                  />
+                  <span>{error}</span>
+                </div>
               )}
-            </button>
-          </form>
+            </div>
+          </div>
 
-          <p className="mt-5 text-center text-xs leading-relaxed text-zinc-500">
-            Passcodes are verified server-side and never stored in browser storage.
-            All uploads and deletions require independent server validation.
-          </p>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="arcade-button-primary font-pixel flex w-full items-center justify-center gap-3 px-6 py-4 text-sm font-bold uppercase tracking-[0.24em] focus:outline-none focus:ring-2 focus:ring-[#4be3ff]/60 focus:ring-offset-2 focus:ring-offset-[#040a12] disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin text-[#4be3ff]" aria-hidden="true" />
+                <span>VERIFYING…</span>
+              </>
+            ) : (
+              <>
+                <span className="text-sky-100" aria-hidden="true">▼</span>
+                <span>UNLOCK VAULT</span>
+                <span className="text-sky-100" aria-hidden="true">▼</span>
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Bottom status & supported format strip */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
+          <span>
+            VERCEL BLOB · <span className="text-[#4be3ff]/90">MAX 500 MB</span>
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="border border-slate-700/70 bg-[#081526]/80 px-2 py-1 text-slate-300">
+              ZIP / RAR / 7Z
+            </span>
+            <span className="border border-slate-700/70 bg-[#081526]/80 px-2 py-1 text-slate-300">
+              PDF · MP4
+            </span>
+            <span className="border border-slate-700/70 bg-[#081526]/80 px-2 py-1 text-slate-300">
+              IMG · AUDIO
+            </span>
+          </div>
         </div>
-      </div>
+
+        <p className="mt-4 text-center font-mono text-[11px] leading-relaxed text-slate-500">
+          Passcodes are verified server-side and never saved in browser storage.
+        </p>
+      </section>
     </main>
   );
 }
